@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Empleados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .config-section {
+            background: #e3f2fd;
+            padding: 15px 20px;
+            border-left: 4px solid #2196f3;
+            margin: 20px;
+            border-radius: 5px;
+        }
+
+        .config-section h3 {
+            margin-bottom: 10px;
+            color: #1976d2;
+        }
+
+        .config-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #1e7e34;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #e0a800;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #545b62;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .actions .btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 15px 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 15px 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .connection-status {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+
+            .table-container {
+                padding: 10px;
+            }
+
+            th, td {
+                padding: 8px;
+                font-size: 14px;
+            }
+
+            .config-section {
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>👥 Gestión de Empleados</h1>
+            <p>Sistema de administración de personal</p>
+        </div>
+
+        <!-- Configuración de API -->
+        <div class="config-section">
+            <h3>⚙️ Configuración del Backend</h3>
+            <p>Ingresa la URL de tu backend:</p>
+            <input type="url" id="apiUrlInput" class="config-input" 
+                   placeholder="https://tu-backend.com o http://localhost:3000" 
+                   value="http://localhost:3000">
+            <button class="btn btn-primary" onclick="updateApiUrl()" style="margin-left: 10px;">
+                💾 Actualizar
+            </button>
+        </div>
+
+        <!-- Estado de conexión -->
+        <div id="connectionStatus" class="connection-status disconnected">
+            🔴 No conectado - Configura la URL del backend
+        </div>
+
+        <!-- Mensajes -->
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="successMessage" class="success-message" style="display: none;"></div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-primary" onclick="showModal()" disabled id="newEmployeeBtn">
+                ➕ Nuevo Empleado
+            </button>
+            <button class="btn btn-secondary" onclick="loadEmpleados()" disabled id="refreshBtn">
+                🔄 Actualizar
+            </button>
+            <button class="btn btn-primary" onclick="testConnection()">
+                🔗 Probar Conexión
+            </button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar empleados..." 
+                       onkeyup="filterEmpleados()" disabled>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Cargando empleados...</p>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M16 4c0-1.11.89-2 2-2s2 .89 2 2c0 1.11-.89 2-2 2s-2-.89-2-2zM21 16v-2c0-1.11-.89-2-2-2h-6.5c-.83 0-1.5.67-1.5 1.5v9c0 .83.67 1.5 1.5 1.5h6.5c1.11 0 2-.89 2-2z"/>
+                </svg>
+                <p>No hay empleados registrados</p>
+                <button class="btn btn-primary" onclick="showModal()">Agregar primer empleado</button>
+            </div>
+
+            <table id="empleadosTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Nombre Completo</th>
+                        <th>Puesto</th>
+                        <th>Edad</th>
+                        <th>Ciudad</th>
+                        <th>Salario</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="empleadosTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="empleadoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nuevo Empleado</h2>
+                <span class="close" onclick="hideModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="puesto">Puesto</label>
+                        <input type="text" id="puesto">
+                    </div>
+                    <div class="form-group">
+                        <label for="salario">Salario</label>
+                        <input type="number" id="salario" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edad">Edad</label>
+                        <input type="number" id="edad">
+                    </div>
+                    <div class="form-group">
+                        <label for="ciudad">Ciudad</label>
+                        <input type="text" id="ciudad">
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="saveEmpleado()">💾 Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let API_URL = '';
+        let empleados = [];
+        let editingId = null;
+        let isConnected = false;
+
+        // Inicializar aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedUrl = localStorage.getItem('api_url');
+            if (savedUrl) {
+                document.getElementById('apiUrlInput').value = savedUrl;
+                API_URL = savedUrl;
+                testConnection();
+            }
+        });
+
+        // Actualizar URL de la API
+        function updateApiUrl() {
+            const urlInput = document.getElementById('apiUrlInput');
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                showError('Por favor ingresa una URL válida');
+                return;
+            }
+            
+            // Remover slash final si existe
+            API_URL = url.replace(/\/+$/, '');
+            localStorage.setItem('api_url', API_URL);
+            
+            showSuccess('URL actualizada correctamente');
+            testConnection();
+        }
+
+        // Probar conexión con el backend
+        async function testConnection() {
+            if (!API_URL) {
+                updateConnectionStatus(false, 'No se ha configurado la URL del backend');
+                return;
+            }
+
+            updateConnectionStatus(null, 'Probando conexión...');
+            
+            try {
+                const response = await fetch(`${API_URL}/empleados`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    updateConnectionStatus(true, 'Conectado correctamente');
+                    loadEmpleados();
+                } else {
+                    updateConnectionStatus(false, `Error HTTP: ${response.status}`);
+                }
+            } catch (error) {
+                updateConnectionStatus(false, `Error de conexión: ${error.message}`);
+            }
+        }
+
+        // Actualizar estado de conexión
+        function updateConnectionStatus(connected, message) {
+            const statusElement = document.getElementById('connectionStatus');
+            const newBtn = document.getElementById('newEmployeeBtn');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const searchInput = document.getElementById('searchInput');
+            
+            isConnected = connected === true;
+            
+            if (connected === true) {
+                statusElement.className = 'connection-status connected';
+                statusElement.innerHTML = '🟢 ' + message;
+                newBtn.disabled = false;
+                refreshBtn.disabled = false;
+                searchInput.disabled = false;
+            } else if (connected === false) {
+                statusElement.className = 'connection-status disconnected';
+                statusElement.innerHTML = '🔴 ' + message;
+                newBtn.disabled = true;
+                refreshBtn.disabled = true;
+                searchInput.disabled = true;
+            } else {
+                statusElement.className = 'connection-status';
+                statusElement.innerHTML = '🟡 ' + message;
+            }
+        }
+
+        // Mostrar mensaje de error
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            const successElement = document.getElementById('successMessage');
+            
+            successElement.style.display = 'none';
+            errorElement.innerHTML = '❌ ' + message;
+            errorElement.style.display = 'block';
+            
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Mostrar mensaje de éxito
+        function showSuccess(message) {
+            const errorElement = document.getElementById('errorMessage');
+            const successElement = document.getElementById('successMessage');
+            
+            errorElement.style.display = 'none';
+            successElement.innerHTML = '✅ ' + message;
+            successElement.style.display = 'block';
+            
+            setTimeout(() => {
+                successElement.style.display = 'none';
+            }, 3000);
+        }
+
+        // Cargar empleados
+        async function loadEmpleados() {
+            if (!isConnected) {
+                showError('No hay conexión con el backend');
+                return;
+            }
+
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const table = document.getElementById('empleadosTable');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingIndicator.style.display = 'block';
+            table.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/empleados`);
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                empleados = await response.json();
+                
+                loadingIndicator.style.display = 'none';
+                
+                if (empleados.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    table.style.display = 'table';
+                    renderEmpleados(empleados);
+                }
+            } catch (error) {
+                loadingIndicator.style.display = 'none';
+                showError('Error al cargar empleados: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Renderizar empleados en la tabla
+        function renderEmpleados(data) {
+            const tbody = document.getElementById('empleadosTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(empleado => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${empleado.nombre || ''} </strong></td>
+                    <td>${empleado.puesto || '-'}</td>
+                    <td>${empleado.salario ? '$' + Number(empleado.salario).toLocaleString() : '-'}</td>
+                    <td>${empleado.edad || '-'}</td>
+                    <td>${empleado.ciudad || '-'}</td>
+
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-warning" onclick="editEmpleado('${empleado._id}')">✏️</button>
+                            <button class="btn btn-danger" onclick="deleteEmpleado('${empleado._id}')">🗑️</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Filtrar empleados
+        function filterEmpleados() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredEmpleados = empleados.filter(empleado => {
+                return (empleado.nombre || '').toLowerCase().includes(searchTerm) ||
+                       (empleado.apellido || '').toLowerCase().includes(searchTerm) ||
+                       (empleado.email || '').toLowerCase().includes(searchTerm) ||
+                       (empleado.puesto || '').toLowerCase().includes(searchTerm);
+            });
+            renderEmpleados(filteredEmpleados);
+        }
+
+        // Mostrar modal
+        function showModal(id = null) {
+            if (!isConnected) {
+                showError('No hay conexión con el backend');
+                return;
+            }
+
+            const modal = document.getElementById('empleadoModal');
+            const title = document.getElementById('modalTitle');
+            
+            editingId = id;
+            
+            if (id) {
+                title.textContent = 'Editar Empleado';
+                loadEmpleadoData(id);
+            } else {
+                title.textContent = 'Nuevo Empleado';
+                clearForm();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Ocultar modal
+        function hideModal() {
+            document.getElementById('empleadoModal').style.display = 'none';
+            clearForm();
+            editingId = null;
+        }
+
+        // Limpiar formulario
+        function clearForm() {
+            document.getElementById('nombre').value = '';
+            document.getElementById('puesto').value = '';
+            document.getElementById('salario').value = '';
+        }
+
+        // Cargar datos del empleado para editar
+        async function loadEmpleadoData(id) {
+            try {
+                const response = await fetch(`${API_URL}/empleados/${id}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+                
+                const empleado = await response.json();
+                
+                document.getElementById('nombre').value = empleado.nombre || '';
+                document.getElementById('puesto').value = empleado.puesto || '';
+                document.getElementById('salario').value = empleado.salario || '';
+            } catch (error) {
+                showError('Error al cargar empleado: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Guardar empleado
+        async function saveEmpleado() {
+            if (!isConnected) {
+                showError('No hay conexión con el backend');
+                return;
+            }
+
+            const nombre = document.getElementById('nombre').value.trim();
+
+            if (!nombre) {
+                showError('Por favor completa los campos obligatorios (Nombre)');
+                return;
+            }
+
+            const empleadoData = {
+                nombre: nombre,
+                puesto: document.getElementById('puesto').value.trim(),
+                salario: document.getElementById('salario').value ? parseFloat(document.getElementById('salario').value) : null,
+            };
+
+            try {
+                let response;
+                
+                if (editingId) {
+                    response = await fetch(`${API_URL}/empleados/${editingId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(empleadoData)
+                    });
+                } else {
+                    response = await fetch(`${API_URL}/empleados`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(empleadoData)
+                    });
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Error HTTP: ${response.status}`);
+                }
+
+                await loadEmpleados();
+                hideModal();
+                showSuccess(editingId ? 'Empleado actualizado correctamente' : 'Empleado creado correctamente');
+            } catch (error) {
+                showError('Error al guardar empleado: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Editar empleado
+        function editEmpleado(id) {
+            showModal(id);
+        }
+
+        // Eliminar empleado
+        async function deleteEmpleado(id) {
+            if (!isConnected) {
+                showError('No hay conexión con el backend');
+                return;
+            }
+
+            if (!confirm('¿Estás seguro de que quieres eliminar este empleado?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/empleados/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Error HTTP: ${response.status}`);
+                }
+
+                await loadEmpleados();
+                showSuccess('Empleado eliminado correctamente');
+            } catch (error) {
+                showError('Error al eliminar empleado: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            const modal = document.getElementById('empleadoModal');
+            if (event.target === modal) {
+                hideModal();
+            }
+        }
+    </script>
+</body>
+</html>
